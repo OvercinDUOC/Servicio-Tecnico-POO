@@ -6,7 +6,7 @@ package View;
 
 import Model.Cliente;
 import Model.Equipo;
-import Model.Orden_Reparacion;
+import Model.OrdenReparacion;
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.table.DefaultTableModel;
@@ -27,7 +27,7 @@ public class vista extends javax.swing.JFrame {
         configurarEdicionTablaOrdenes(tablaOrdenes);
         Cliente.listarCliente(tablaClientes);
         Equipo.listarEquipo(tablaEquipos);
-        Orden_Reparacion.listarOrden(tablaOrdenes);
+        OrdenReparacion.listarOrden(tablaOrdenes);
     }
 
     /**
@@ -419,25 +419,25 @@ public class vista extends javax.swing.JFrame {
     }//GEN-LAST:event_btnBorrarClienteActionPerformed
 
     public void configurarEdicionTablaClientes(JTable tabla) {
-        // 1. Creamos un modelo que impida editar la columna 0 (id_cliente)
+        
         DefaultTableModel modelo = new DefaultTableModel(
             new Object[]{"ID", "RUT", "Nombre", "Apellido", "Teléfono", "Correo", "Dirección"}, 0
         ) {
             @Override
             public boolean isCellEditable(int row, int column) {
-                return column != 0; // Se puede editar todo menos la ID
+                return column != 0; 
             }
         };
 
         tabla.setModel(modelo);
 
-        // 2. Escuchamos los cambios en las celdas
+      
         modelo.addTableModelListener(e -> {
-            // Solo actuar cuando se actualiza una celda existente (ignora cuando se cargan filas nuevas)
+         
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int fila = e.getFirstRow();
 
-                // Extraemos los valores actuales de esa fila
+           
                 int id = Integer.parseInt(modelo.getValueAt(fila, 0).toString());
                 String rut = modelo.getValueAt(fila, 1).toString().trim();
                 String nombre = modelo.getValueAt(fila, 2).toString().trim();
@@ -446,7 +446,7 @@ public class vista extends javax.swing.JFrame {
                 String correo = modelo.getValueAt(fila, 5).toString().trim();
                 String direccion = modelo.getValueAt(fila, 6).toString().trim();
 
-                // Guardamos en MySQL
+            
                 boolean exito = Cliente.actualizarCliente(id, rut, nombre, apellido, telefono, correo, direccion);
                 if (exito) {
                     System.out.println("Cliente ID " + id + " actualizado correctamente.");
@@ -511,9 +511,9 @@ public class vista extends javax.swing.JFrame {
 
         tabla.setModel(modelo);
 
-        // 2. Escuchamos los cambios en las celdas
+       
         modelo.addTableModelListener(e -> {
-            // Solo actuar cuando se actualiza una celda existente (ignora cuando se cargan filas nuevas)
+            
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int fila = e.getFirstRow();
 
@@ -552,8 +552,8 @@ public class vista extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(null, "El ID de equipo, la fecha de ingreso ni el costo pueden ser vacíos");
             return;
         } else {
-            Orden_Reparacion.insertOrden(Integer.parseInt(idEq), ing, ent, fal, dia, estado, Integer.parseInt(cos));
-            Orden_Reparacion.listarOrden(tablaOrdenes);
+            OrdenReparacion.insertOrden(Integer.parseInt(idEq), ing, ent, fal, dia, estado, Integer.parseInt(cos));
+            OrdenReparacion.listarOrden(tablaOrdenes);
             txtIdEquipo.setText("");
             txtFechaIngreso.setText("");
             txtFechaEntrega.setText("");
@@ -567,16 +567,16 @@ public class vista extends javax.swing.JFrame {
         String id = txtBuscarOrden.getText();
         int ido = Integer.parseInt(id);
 
-        resultadoOrden.setText(Orden_Reparacion.selectId(ido));
+        resultadoOrden.setText(OrdenReparacion.selectId(ido));
     }//GEN-LAST:event_btnBuscarOrdenActionPerformed
 
     private void btnBorrarOrdenActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnBorrarOrdenActionPerformed
         String id = txtBorrarOrden.getText();
         int ido = Integer.parseInt(id);
 
-        resEliOrden.setText(Orden_Reparacion.borraPorId(ido));
+        resEliOrden.setText(OrdenReparacion.borraPorId(ido));
 
-        Orden_Reparacion.listarOrden(tablaOrdenes);
+        OrdenReparacion.listarOrden(tablaOrdenes);
         txtBorrarOrden.setText("");
     }//GEN-LAST:event_btnBorrarOrdenActionPerformed
 
@@ -593,9 +593,9 @@ public class vista extends javax.swing.JFrame {
 
         tabla.setModel(modelo);
 
-        // 2. Escuchamos los cambios en las celdas
+      
         modelo.addTableModelListener(e -> {
-            // Solo actuar cuando se actualiza una celda existente (ignora cuando se cargan filas nuevas)
+            
             if (e.getType() == javax.swing.event.TableModelEvent.UPDATE) {
                 int fila = e.getFirstRow();
 
@@ -611,12 +611,12 @@ public class vista extends javax.swing.JFrame {
                 int costo = Integer.parseInt(modelo.getValueAt(fila, 7).toString().trim());
 
                 // Guardamos en MySQL
-                boolean exito = Orden_Reparacion.actualizarOrden(id, idEquipo, fechaIngreso, fechaEntrega, falla, diagnostico, estado, costo);
+                boolean exito = OrdenReparacion.actualizarOrden(id, idEquipo, fechaIngreso, fechaEntrega, falla, diagnostico, estado, costo);
                 if (exito) {
                     System.out.println("Orden ID " + id + " actualizada correctamente.");
                 } else {
                     JOptionPane.showMessageDialog(null, "No se pudo actualizar el registro.");
-                    Orden_Reparacion.listarOrden(tabla); // Recarga los datos originales si hubo error
+                    OrdenReparacion.listarOrden(tabla); // Recarga los datos originales si hubo error
                 }
             }
         });
@@ -625,38 +625,7 @@ public class vista extends javax.swing.JFrame {
     /**
      * @param args the command line arguments
      */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html
-         */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
-                }
-            }
-        } catch (ClassNotFoundException ex) {
-            java.util.logging.Logger.getLogger(vista.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (InstantiationException ex) {
-            java.util.logging.Logger.getLogger(vista.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (IllegalAccessException ex) {
-            java.util.logging.Logger.getLogger(vista.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-            java.util.logging.Logger.getLogger(vista.class.getName()).log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
-        //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new vista().setVisible(true);
-            }
-        });
-    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnBorrarCliente;

@@ -4,6 +4,8 @@
 
 package com.mycompany.serviciotecnico;
 
+import View.vista;
+
 /**
  *
  * @author yutug
@@ -11,6 +13,7 @@ package com.mycompany.serviciotecnico;
 public class ServicioTecnico {
 
     public static void main(String[] args) {
-        System.out.println("Hello World!");
+        vista ventana = new vista();
+        ventana.setVisible(true);
     }
 }
